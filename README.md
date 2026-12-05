@@ -3,11 +3,11 @@
 > 一个用 Python + Tkinter 写的**桌面可视化演示程序**，把"补码怎么求、加法怎么进位、什么时候溢出"这三件抽象的事，变成可以一步一步点着看的过程。
 
 <p align="center">
-  <img src="assets/ui_wireframe.png" alt="界面线框" width="880">
+  <img src="docs/images/ui-main.png" alt="运行截图" width="900">
 </p>
 
 <p align="center">
-  <em>界面线框（1280×800）· 示例数据：<code>100 + 50</code> 溢出</em>
+  <em>实际运行截图 · <code>−5 + 12</code> 逐位相加，进位 C6/C5/C4 向左传播，当前列高亮</em>
 </p>
 
 ---
@@ -67,15 +67,31 @@ git clone https://github.com/<你的用户名>/twos-complement-simulator.git
 cd twos-complement-simulator
 
 # 3. 运行
-python main.py
+py main.py
 ```
 
-Windows 下若 `python` 不可用，改用 `py main.py`。
+**三种启动方式，任选一种**
+
+| 方式 | 操作 | 适合 |
+| :--- | :--- | :--- |
+| 双击 | 双击根目录的 `启动程序.bat` | 最省事，不用开终端 |
+| 命令行 | `py main.py` | 想看报错信息 |
+| VS Code | 打开文件夹 → 打开 `main.py` → 按 `F5` | 要打断点调试 |
+
+> ⚠️ **Windows 上请优先用 `py` 而不是 `python`。**
+> 很多机器（包括本项目的开发机）里，`python` 指向的是微软应用商店的**占位程序**（`WindowsApps\python.exe`，0 字节），
+> 运行时直接返回 `9009` 错误、什么也不打印。`py` 是 Windows 官方的启动器，会正确找到已安装的 Python。
+>
+> 如果 `py` 也没有反应，执行 `py --version` 检查；仍不行就去 <https://www.python.org/downloads/> 重装，
+> 安装第一页**务必勾选** `Add python.exe to PATH`。
+
+**当前版本提示**：程序已能启动窗口，但界面仍在开发中（M3 里程碑），
+主区域的位网格与日志尚未接上算法，属于**预期现象**，见 [`docs/UI_Branch_Guide.md`](docs/UI_Branch_Guide.md)。
 
 ### 3. 运行测试（可选）
 
 ```bash
-python -m pytest tests/ -v
+py -m pytest tests/ -v
 ```
 
 ---
@@ -97,6 +113,15 @@ python -m pytest tests/ -v
 | 看溢出 | `100` 与 `50`，加法 | 正 + 正 = 负，机器结果 `−106`，数学结果 `150` |
 | 踩边界 | `−128` 与 `0`，加法 | `1000 0000` 没有原码与反码，且没有相反数 |
 
+**快捷键**：`←` / `→` 单步，`空格` 播放/暂停，`R` 重置。
+
+### 运行截图
+
+| 溢出：`100 + 50` | 减法求补：`100 − 50` |
+| :---: | :---: |
+| ![溢出](docs/images/ui-overflow.png) | ![求补](docs/images/ui-subtract.png) |
+| 机器结果 `−106`，数学结果 `150`；三种判定同时报溢出，数轴右端出现越界箭头 | 先把 `[Y]补` 取反加一得到 `[−Y]补`，再与 `[X]补` 相加 |
+
 ---
 
 ## 四、目录结构
@@ -116,8 +141,12 @@ twos-complement-simulator/
 │   └── ui_wireframe.png
 ├── docs/
 │   ├── Team_Task_Allocation.md      # 五人任务分配
+│   ├── UI_Branch_Guide.md           # UI 分支任务书（零基础操作手册）
 │   ├── GitHub_Setup_Guide.md        # 仓库搭建与推送手册
 │   ├── algorithm_notes.md           # 算法推导笔记（张家昂）
+│   ├── Test_Case_Matrix.md          # 16 条用例矩阵
+│   ├── examples/
+│   │   └── canvas_playground.py     # Canvas 参考实现（可直接运行）
 │   └── images/                      # 截图、冲突留档
 ├── src/
 │   ├── core/                        # 核心算法层（零 UI 依赖）
@@ -192,15 +221,26 @@ twos-complement-simulator/
 
 ## 七、项目状态
 
-| 里程碑 | 状态 |
-| :--- | :--- |
-| M1 立项与文档 | ✅ 已完成（设计文档 v0.9，待教师审核） |
-| M2 核心算法 | ⏳ 进行中 |
-| M3 界面骨架 | ⏳ 待开始 |
-| M4 可视化渲染 | ⏳ 待开始 |
-| M5 集成与交付 | ⏳ 待开始 |
+| 里程碑 | 状态 | 对应 PR |
+| :--- | :--- | :--- |
+| M1 立项与文档 | ✅ 已完成（设计文档 v0.9，待教师审核） | — |
+| M2 核心算法 | ✅ 已完成（五模块 + 溢出三法，15 条用例与 200 组随机对拍全过） | #1 #2 |
+| M5a 编排层 | ✅ 已完成（`engine.py` 生成完整步骤序列） | #3 |
+| M3 界面骨架 | ✅ 已完成（三栏布局、控制面板、步骤日志） | #6 |
+| M4 可视化渲染 | ✅ 已完成（位网格、进位箭头、四码对照、数轴） | #6 |
+| M5b 集成与答辩 | ⏳ 进行中（端到端已跑通，缺 PPT 与演示视频） | — |
 
-> 当前代码为**设计阶段的骨架**：模块划分、函数签名与数据结构已确定，具体算法实现由各模块负责人在对应分支完成。
+> **程序已可完整演示**：选字长 → 输入操作数 → 生成 → 单步/自动播放，界面同步显示四码对照、
+> 逐列进位与溢出结论。核心算法层（`src/core/`）仍可脱离界面独立运行：
+>
+> ```python
+> from src.core.engine import build_scenario
+> sc = build_scenario(100, 50, "+", 8)
+> print(sc.result_bits, sc.machine_value, sc.math_value, sc.overflow.overflowed)
+> # [1, 0, 0, 1, 0, 1, 1, 0]  -106  150  True
+> ```
+>
+> 界面实现说明见 [`docs/UI_Branch_Guide.md`](docs/UI_Branch_Guide.md)。
 
 ---
 
