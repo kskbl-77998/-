@@ -76,7 +76,9 @@ def negate(bits: List[int]) -> Optional[Tuple[List[int], List[int], List[dict]]]
         "index": len(trace) + 1,
         "phase": PHASE_ADD_ONE,
         "col": None,
-        "detail": f"求补完成：[−X]补 = {to_string(result)}（真值 {from_bits(result)}）",
+        # 这里不写 [−X] 或 [−Y]：negate() 只对传入的位串求补，调用方才知道它是 X 还是 Y。
+        # 减法场景下传进来的是 [Y]补，写成 [−X] 会误导（Issue #11）。
+        "detail": f"求补完成：结果 = {to_string(result)}（真值 {from_bits(result)}）",
     })
 
     return result, carries, trace
