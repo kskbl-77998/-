@@ -72,6 +72,7 @@ class ComplementApp:
             on_generate=self._on_generate,
             on_step=self._on_step,
             on_auto=self._on_auto,
+            on_width_change=self._on_width_changed,
         )
         self.controls.pack(side=tk.LEFT, fill=tk.Y, padx=(0, theme.SIZES["gap"]))
 
@@ -98,12 +99,12 @@ class ComplementApp:
         )
         self.lbl_width.pack(side=tk.RIGHT, padx=24)
 
-    def _card(self, parent, title, height=None, expand=False):
+    def _card(self, parent, title, height=None, expand=False, side=None):
         """白色卡片：标题 + 内容区。"""
         card = tk.Frame(parent, bg=theme.COLORS["panel"], bd=1, relief=tk.SOLID)
         if height:
             card.configure(height=height)
-            card.pack(fill=tk.X, pady=(0, theme.SIZES["gap"]))
+            card.pack(side=side or tk.TOP, fill=tk.X, pady=(0, theme.SIZES["gap"]))
             card.pack_propagate(False)
         else:
             card.pack(fill=tk.BOTH, expand=expand, pady=(0, theme.SIZES["gap"]))
@@ -124,19 +125,21 @@ class ComplementApp:
         center = tk.Frame(parent, bg=theme.COLORS["bg"])
         center.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
 
-        body, self.lbl_codes = self._card(center, "① 四码对照", height=218)
+        # 先把上下两块「固定高度」的卡片 pack 掉，中间那块再吃剩余空间。
+        # 如果最后才 pack 数轴，窗口一矮它就会被挤掉（Issue #9）。
+        body, self.lbl_codes = self._card(center, "① 四码对照", height=210)
         self.codes_grid = BitGrid(body, cell_w=52, cell_h=28, gap=6, band=0, row_gap=6)
         self.codes_grid.pack(fill=tk.BOTH, expand=True)
         self.codes_grid.clear("生成后显示 X 的原码 / 反码 / 补码 / 移码")
+
+        body, _ = self._card(center, "③ 数轴与表示范围", height=150, side=tk.BOTTOM)
+        self.number_line = NumberLine(body, height=82)
+        self.number_line.pack(fill=tk.BOTH, expand=True)
 
         body, self.lbl_add = self._card(center, "② 逐位加法与进位链")
         self.add_grid = BitGrid(body, cell_w=58, cell_h=42, gap=8, band=46)
         self.add_grid.pack(fill=tk.BOTH, expand=True)
         self.add_grid.clear("生成后显示逐列相加过程")
-
-        body, _ = self._card(center, "③ 数轴与表示范围", height=120)
-        self.number_line = NumberLine(body, height=82)
-        self.number_line.pack(fill=tk.BOTH, expand=True)
 
     def _build_right(self, parent: tk.Frame) -> None:
         right = tk.Frame(parent, bg=theme.COLORS["panel"],
@@ -161,8 +164,8 @@ class ComplementApp:
                         highlightbackground=theme.COLORS["border"],
                         highlightthickness=1)
         card.pack(side=tk.BOTTOM, fill=tk.X, padx=10, pady=(0, 10))
-        card.configure(height=198)
-        card.pack_propagate(False)
+        # 高度交给内容决定：16 位时 "C16 = 0  C15 = 1  V = ..." 会换行，
+        # 固定高度会让最后两行叠在一起（Issue #9）。
 
         tk.Label(card, text="⑤ 溢出判定",
                  font=theme.ui_font(self.root, "section", bold=True),
@@ -226,16 +229,37 @@ class ComplementApp:
     # ------------------------------------------------------------ 生成
     def _on_generate(self) -> None:
         self._stop_auto()
+        width, xs, ys, op = self.controls.read()
+        self.controls.clear_error()
+
+        # 逐字段解析，谁错就描红谁（Issue #10）
+        x = y = None
+        problems = []
         try:
-            width, xs, ys, op = self.controls.read()
             x = parse_operand(xs, width)
+        except InputError as exc:
+            problems.append(("x", str(exc)))
+        try:
             y = parse_operand(ys, width)
+        except InputError as exc:
+            problems.append(("y", str(exc)))
+
+        if problems:
+            for field, _msg in problems:
+                self.controls.mark_error(field)
+            msg = "；".join(f"{'X' if f == 'x' else 'Y'}：{m}" for f, m in problems)
+            self._clear_view(keep_errors=True)
+            self._set_state(STATE_ERROR)
+            self._set_status(f"输入有误　{msg}", theme.COLORS["danger"])
+            return
+
+        try:
             sc = build_scenario(x, y, op, width)
         except (InputError, ValueError) as exc:
-            # 生成失败要清空画面，否则旧结果 + 红色报错会互相矛盾
+            # 语义错误（如 0 −(−128) 无相反数）：不指向具体输入框，只清画面
             self._clear_view()
             self._set_state(STATE_ERROR)
-            self._set_status(f"输入有误：{exc}", theme.COLORS["danger"])
+            self._set_status(f"无法计算：{exc}", theme.COLORS["danger"])
             return
 
         self.scenario = sc
@@ -250,6 +274,16 @@ class ComplementApp:
         self._set_status(
             f"已生成　｜　{x} {op} {y} = {sc.math_value}"
             f"（机器值 {sc.machine_value}）　｜　共 {len(sc.steps)} 步")
+
+    def _on_width_changed(self) -> None:
+        """切换字长后必须清空画面：旧结果的位宽与新字长不一致（Issue #10）。"""
+        self._stop_auto()
+        width = self.controls.var_width.get()
+        self._clear_view()
+        self._set_state(STATE_IDLE)
+        self.lbl_width.configure(text=f"{width} 位 · 二进制")
+        self._set_status(
+            f"已切换到 {width} 位　｜　请重新点「生成 / 重置」", theme.COLORS["warning"])
 
     def _render_codes(self, sc) -> None:
         codes = four_codes(sc.x_true, sc.width)
@@ -390,8 +424,13 @@ class ComplementApp:
         self.controls.set_playing(False)
 
     # ------------------------------------------------------------ 重置
-    def _clear_view(self) -> None:
-        """把三个网格、日志、结论卡全部清空（重置与生成失败共用）。"""
+    def _clear_view(self, keep_errors: bool = False) -> None:
+        """把三个网格、日志、结论卡全部清空（重置 / 生成失败 / 切换字长共用）。
+
+        Args:
+            keep_errors: 为 True 时保留输入框的红色描红（输入错误场景下要一直亮着，
+                         直到用户改对为止）。
+        """
         self.scenario = None
         self.step_index = 0
         self.codes_grid.clear("生成后显示 X 的原码 / 反码 / 补码 / 移码")
@@ -403,6 +442,8 @@ class ComplementApp:
         self.lbl_methods.configure(text="")
         self.lbl_values.configure(text="")
         self.controls.set_step_text("等待生成…", "输入两个操作数后点「生成 / 重置」。")
+        if not keep_errors:
+            self.controls.clear_error()
 
     def _on_reset(self) -> None:
         self._stop_auto()

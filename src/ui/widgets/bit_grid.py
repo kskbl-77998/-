@@ -102,39 +102,59 @@ class BitGrid(tk.Frame):
         label_w = 64
         pad = 6
         avail = max(80, w - 2 * pad - label_w)
-        cw = min(self.base_cell_w, (avail - (n - 1) * self.gap) / n)
-        cw = max(16, cw)
-        total_w = n * cw + (n - 1) * self.gap
+
+        # 先按默认间距算；放不下就依次收缩间距（16 位 + 窄窗口时会发生，Issue #9）
+        gap = self.gap
+        cw = (avail - (n - 1) * gap) / n
+        for g in (self.gap, 6, 4, 2):
+            candidate = (avail - (n - 1) * g) / n
+            gap, cw = g, candidate
+            if candidate >= 14:
+                break
+        cw = max(8, min(self.base_cell_w, cw))
+        total_w = n * cw + (n - 1) * gap
         x0 = pad + label_w + max(0, (avail - total_w) / 2)
 
         row_top = 6 + (self.band or 0)
         row_gap = self.row_gap
 
+        # 高度不够时等比缩小格子，而不是让内容被裁掉（Issue #9）。
+        # 底部留 16px 给 b7…b0 的位号。
+        avail_h = h - row_top - 16
+        cell_h = min(self.cell_h, (avail_h - (len(rows) - 1) * row_gap) / len(rows))
+        cell_h = max(12, cell_h)
+
         def center_x(col):
-            return x0 + col * (cw + self.gap) + cw / 2
+            return x0 + col * (cw + gap) + cw / 2
 
         # ---- 进位箭头带 ----
         if self.band:
-            self._draw_carries(n, x0, cw, row_top)
+            self._draw_carries(n, x0, cw, gap, row_top)
 
         # ---- 各行 ----
-        font_size = max(9, int(min(self.cell_h * 0.46, cw * 0.55)))
+        font_size = max(8, int(min(cell_h * 0.46, cw * 0.55)))
         for r, (label, bits) in enumerate(rows):
-            y = row_top + r * (self.cell_h + row_gap)
-            c.create_text(x0 - 10, y + self.cell_h / 2, text=label, anchor="e",
+            y = row_top + r * (cell_h + row_gap)
+            c.create_text(x0 - 10, y + cell_h / 2, text=label, anchor="e",
                           fill=COLOR_MUTED, font=theme.ui_font(self, "small"))
 
             for col in range(n):
-                x = x0 + col * (cw + self.gap)
-                self._draw_cell(x, y, cw, col, bits, n, font_size)
+                x = x0 + col * (cw + gap)
+                self._draw_cell(x, y, cw, cell_h, col, bits, n, font_size)
 
         # ---- 位序号（画在最后一行下方）----
-        last_bottom = row_top + len(rows) * (self.cell_h + row_gap) - row_gap
+        last_bottom = row_top + len(rows) * (cell_h + row_gap) - row_gap
+        # 格子很窄时（16 位 + 窄窗口），位号会挤成一串，隔几个标一次
+        idx_font = (theme.FONT_MONO, max(6, min(8, int(cw * 0.45))))
+        every = 1 if (cw + gap) >= 24 else (2 if (cw + gap) >= 14 else 4)
         for col in range(n):
-            c.create_text(center_x(col), last_bottom + 14, text=f"b{n - 1 - col}",
-                          fill=COLOR_MUTED, font=(theme.FONT_MONO, 8))
+            bit = n - 1 - col
+            if every > 1 and bit % every != 0:
+                continue
+            c.create_text(center_x(col), last_bottom + 14, text=f"b{bit}",
+                          fill=COLOR_MUTED, font=idx_font)
 
-    def _draw_cell(self, x, y, cw, col, bits, n, font_size):
+    def _draw_cell(self, x, y, cw, cell_h, col, bits, n, font_size):
         """画一格。
 
         注意两种“编号”的区别：
@@ -157,21 +177,21 @@ class BitGrid(tk.Frame):
         else:
             fill, outline, width = COLOR_PANEL, COLOR_PRIMARY, 1
 
-        c.create_rectangle(x, y, x + cw, y + self.cell_h,
+        c.create_rectangle(x, y, x + cw, y + cell_h,
                            fill=fill, outline=outline, width=width)
         text = "—" if unavailable else str(bits[col])
         color = COLOR_MUTED if unavailable else COLOR_TEXT
-        c.create_text(x + cw / 2, y + self.cell_h / 2, text=text,
+        c.create_text(x + cw / 2, y + cell_h / 2, text=text,
                       fill=color, font=(theme.FONT_MONO, font_size, "bold"))
 
-    def _draw_carries(self, n, x0, cw, row_top):
+    def _draw_carries(self, n, x0, cw, gap, row_top):
         """在第 bit 位与第 bit+1 位之间画一条向左的弧线，标签为 C{bit+1}。"""
         c = self.canvas
         y_end = row_top - 6
         lift = 22
         apex = y_end - lift
         ctrl_y = 2 * apex - y_end
-        show_label = (cw + self.gap) >= 40      # 16 位时太挤，只画箭头不标字
+        show_label = (cw + gap) >= 40      # 16 位时太挤，只画箭头不标字
 
         for bit in sorted(self._data["carry_bits"]):
             if bit >= n - 1:
@@ -180,8 +200,8 @@ class BitGrid(tk.Frame):
             dst_col = src_col - 1          # 送进左边一列
             if dst_col < 0:
                 continue
-            x_from = x0 + src_col * (cw + self.gap) + cw / 2 - 6
-            x_to = x0 + dst_col * (cw + self.gap) + cw / 2 + 6
+            x_from = x0 + src_col * (cw + gap) + cw / 2 - 6
+            x_to = x0 + dst_col * (cw + gap) + cw / 2 + 6
             mid = (x_from + x_to) / 2
 
             c.create_line(x_from, y_end, mid, ctrl_y, x_to, y_end,

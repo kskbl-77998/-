@@ -66,7 +66,7 @@ class NumberLine(tk.Frame):
         n = self._data["width"]
         lo, hi = -(1 << (n - 1)), (1 << (n - 1)) - 1
         left, right = 46, w - 46
-        y = h // 2 + 6
+        y = min(h - 20, h // 2 + 10)
 
         def to_x(v):
             """真值 → 画布 x 坐标（线性映射）。"""
@@ -94,12 +94,15 @@ class NumberLine(tk.Frame):
         c.create_oval(x - 6, y - 6, x + 6, y + 6,
                       fill=COLOR_DANGER if self._data["overflowed"] else COLOR_PRIMARY,
                       outline="")
-        c.create_text(x, y - 14,
-                      text=f"机器结果 {v}", anchor="s",
-                      fill=COLOR_DANGER if self._data["overflowed"] else COLOR_PRIMARY,
-                      font=theme.ui_font(self, "small", bold=True))
+        result_label = c.create_text(
+            x, y - 14, text=f"机器结果 {v}", anchor="s",
+            fill=COLOR_DANGER if self._data["overflowed"] else COLOR_PRIMARY,
+            font=theme.ui_font(self, "small", bold=True))
+        # 结果靠近两端时（如 16 位的 −32768），文字会顶出画布，往里挪一点（Issue #9）
+        _clamp_text(c, result_label, w)
 
-        # 溢出：在越界那一侧画向外的箭头
+        # 溢出：箭头画在越界那一侧；文字统一放到画布顶部居中，
+        # 避免和「机器结果」挤在一起（Issue #9）
         if self._data["overflowed"]:
             math_v = self._data["math_value"]
             to_right = math_v > hi
@@ -108,8 +111,19 @@ class NumberLine(tk.Frame):
             c.create_line(base_x, y - 22, tip_x, y - 22,
                           fill=COLOR_DANGER, width=2,
                           arrow="last", arrowshape=(8, 9, 3))
-            c.create_text(base_x + (-6 if to_right else 6), y - 34,
-                          text=f"数学结果 {math_v}（越界）",
-                          anchor="e" if to_right else "w",
-                          fill=COLOR_DANGER,
-                          font=theme.ui_font(self, "small"))
+            overflow_label = c.create_text(
+                w / 2, 3, text=f"数学结果 {math_v}（越界）",
+                anchor="n", fill=COLOR_DANGER,
+                font=(theme.FONT_UI, 8))
+            _clamp_text(c, overflow_label, w)
+
+
+def _clamp_text(canvas, item, width, margin=4):
+    """把越界的文字水平挪回画布内。"""
+    box = canvas.bbox(item)
+    if not box:
+        return
+    if box[0] < margin:
+        canvas.move(item, margin - box[0], 0)
+    elif box[2] > width - margin:
+        canvas.move(item, (width - margin) - box[2], 0)
