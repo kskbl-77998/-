@@ -43,7 +43,7 @@ FONT_SIZES = {
 SIZES = {
     "window_w": 1280,
     "window_h": 800,
-    "min_w": 1100,
+    "min_w": 1024,
     "min_h": 700,
     "header_h": 62,
     "footer_h": 52,
@@ -103,3 +103,13 @@ def init_style(root) -> None:
     style.configure("TLabel", background=COLORS["bg"], foreground=COLORS["text"])
     style.configure("Card.TLabel", background=COLORS["panel"], foreground=COLORS["text"])
     style.configure("Muted.TLabel", background=COLORS["panel"], foreground=COLORS["muted"])
+
+    # 输入非法的输入框样式（Issue #10）：红框 + 淡红底。
+    # clam 主题下 TEntry 的边框由 bordercolor / lightcolor / darkcolor 三部分组成，
+    # 只改一个在部分系统上会被覆盖，所以三个一起设。
+    style.configure("Error.TEntry",
+                    fieldbackground=COLORS["danger_light"],
+                    foreground=COLORS["danger"],
+                    bordercolor=COLORS["danger"],
+                    lightcolor=COLORS["danger"],
+                    darkcolor=COLORS["danger"])

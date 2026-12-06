@@ -18,7 +18,7 @@ class ControlPanel(tk.Frame):
     """
 
     def __init__(self, master, on_generate=None, on_step=None, on_auto=None,
-                 on_reset=None, **kwargs):
+                 on_reset=None, on_width_change=None, **kwargs):
         super().__init__(master, bg=theme.COLORS["primary_light"], **kwargs)
         self.configure(width=theme.SIZES["left_w"])
         self.pack_propagate(False)
@@ -27,6 +27,7 @@ class ControlPanel(tk.Frame):
         self.on_step = on_step
         self.on_auto = on_auto
         self.on_reset = on_reset
+        self.on_width_change = on_width_change
 
         self.var_width = tk.IntVar(value=8)
         self.var_op = tk.StringVar(value="+")
@@ -35,12 +36,39 @@ class ControlPanel(tk.Frame):
         self.var_delay = tk.DoubleVar(value=0.8)
 
         self._inputs = []          # 播放中需要禁用的控件
+        self._build_scroll_area()
         self._build()
+
+    def _build_scroll_area(self):
+        """左栏内容放进可滚动 Canvas。
+
+        窗口变矮时（如 1024×768）左栏内容会超出可视高度，
+        固定布局会把「当前步骤」压成一条缝（Issue #9）；滚动是通用解法。
+        """
+        self._canvas = tk.Canvas(self, bg=theme.COLORS["primary_light"],
+                                 highlightthickness=0, bd=0)
+        self._scrollbar = ttk.Scrollbar(self, orient=tk.VERTICAL,
+                                        command=self._canvas.yview)
+        self._canvas.configure(yscrollcommand=self._scrollbar.set)
+
+        self._scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
+        self._canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+
+        self.inner = tk.Frame(self._canvas, bg=theme.COLORS["primary_light"])
+        self._win = self._canvas.create_window((0, 0), window=self.inner, anchor="nw")
+        self.inner.bind("<Configure>", self._on_inner_configure)
+        self._canvas.bind("<Configure>", self._on_canvas_configure)
+
+    def _on_inner_configure(self, _event=None):
+        self._canvas.configure(scrollregion=self._canvas.bbox("all"))
+
+    def _on_canvas_configure(self, event):
+        self._canvas.itemconfigure(self._win, width=event.width)
 
     # ------------------------------------------------------------ 构建
     def _build(self):
         bg = theme.COLORS["primary_light"]
-        root = self
+        root = self.inner          # 所有控件挂在可滚动的 inner 上
 
         tk.Label(root, text="① 参数与输入",
                  font=theme.ui_font(self.master, "section", bold=True),
@@ -60,8 +88,8 @@ class ControlPanel(tk.Frame):
             self._inputs.append(rb)
 
         # ---- 操作数 ----
-        self._entry_row("操作数 X", self.var_x)
-        self._entry_row("操作数 Y", self.var_y)
+        self.entry_x = self._entry_row("操作数 X", self.var_x)
+        self.entry_y = self._entry_row("操作数 Y", self.var_y)
 
         # ---- 运算 ----
         row = tk.Frame(root, bg=bg)
@@ -147,7 +175,7 @@ class ControlPanel(tk.Frame):
 
     def _entry_row(self, label, var):
         bg = theme.COLORS["primary_light"]
-        row = tk.Frame(self, bg=bg)
+        row = tk.Frame(self.inner, bg=bg)      # 必须挂在可滚动容器里
         row.pack(fill=tk.X, padx=16, pady=(0, 6))
         tk.Label(row, text=label, width=8, anchor="w",
                  font=theme.ui_font(self.master, "body"),
@@ -179,6 +207,9 @@ class ControlPanel(tk.Frame):
             except ValueError:
                 continue
             var.set(str(max(lo, min(hi, v))))
+        # 通知主窗口：旧结果的位宽已经和新字长不符，必须清空（Issue #10）
+        if self.on_width_change:
+            self.on_width_change()
 
     def _update_delay_label(self):
         self.lbl_delay.configure(text=f"{self.var_delay.get():.1f} s")
@@ -191,6 +222,21 @@ class ControlPanel(tk.Frame):
 
     def delay_seconds(self):
         return max(0.2, min(2.0, float(self.var_delay.get())))
+
+    # ---- 输入错误描红（Issue #10）----
+    def mark_error(self, which: str):
+        """把某个输入框标红。
+
+        Args:
+            which: "x" 或 "y"。
+        """
+        entry = self.entry_x if which == "x" else self.entry_y
+        entry.configure(style="Error.TEntry")
+
+    def clear_error(self):
+        """清除两个输入框的红色标记。"""
+        for entry in (self.entry_x, self.entry_y):
+            entry.configure(style="TEntry")
 
     def set_enabled(self, enabled: bool):
         """RUNNING 状态下禁用输入，避免播放中数据被改。"""
