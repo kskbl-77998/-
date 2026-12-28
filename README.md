@@ -82,6 +82,7 @@ py main.py
 | :--- | :--- | :--- |
 | 免安装 | 双击根目录的 `补码模拟器.exe` | 交作业 / 演示，无需装 Python |
 | 双击脚本 | 双击根目录的 `启动程序.bat` | 最省事，不用开终端 |
+| 单文件版 | `py 补码模拟器.py` | 一个文件就能跑，适合分发 |
 | 命令行 | `py main.py` | 想看报错信息 |
 | VS Code | 打开文件夹 → 打开 `main.py` → 按 `F5` | 要打断点调试 |
 
@@ -106,6 +107,9 @@ pyinstaller --noconfirm --clean --onefile --windowed --name 补码模拟器 main
 ```
 
 产物在 `dist/补码模拟器.exe`，约 11 MB。仓库根目录的 `补码模拟器.exe` 就是用这条命令构建的。
+
+根目录的 `补码模拟器.py` 是 `main.py` + `src/` 合并成的单文件版，由 `main.py` 的源码自动生成，**不要直接改它**；
+要改逻辑请改 `src/` 下的模块。
 
 ---
 
@@ -142,6 +146,7 @@ pyinstaller --noconfirm --clean --onefile --windowed --name 补码模拟器 main
 ```text
 twos-complement-simulator/
 ├── 补码模拟器.exe                     # 免安装可执行文件（Windows，双击运行）
+├── 补码模拟器.py                      # 单文件版源码（main.py + src/ 合并生成）
 ├── main.py                          # 程序入口（源码）
 ├── 启动程序.bat                      # Windows 双击启动器
 ├── README.pdf                       # 本说明的 PDF 版（提交用）
