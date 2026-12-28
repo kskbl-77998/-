@@ -1,7 +1,7 @@
 # 五人任务分配与协作方案
 
 > 配套文档：[`Project_Requirements_and_Design.md`](../Project_Requirements_and_Design.md)
-> 项目组：**补码不补脑**　｜　版本：v1.1（按实际人员调整）　｜　更新：2026-11-07
+> 项目组：**补码小组**　｜　版本：v1.1（按实际人员调整）　｜　更新：2026-11-07
 > 用途：组内任务认领、GitHub Issue / Project 看板建卡、答辩分工
 
 ---
@@ -13,10 +13,10 @@
 | 姓名 | 学号 | 角色 | 负责文件 | 分支 | 一句话职责 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **马子尊** | 2610250212 | 项目负责人<br>编排层与集成 | `main.py`<br>`src/core/engine.py`<br>`src/core/models.py`<br>`README.md` | `chore/scaffold`<br>`feat/engine` | 定规矩、定接口、把五块拼成一台机器 |
-| **张家昂** | 待填写 | 核心算法工程师 | `src/core/bits.py`<br>`represent.py`<br>`negate.py`<br>`adders.py`<br>`overflow.py` | `feature/core-logic` | 把补码算对，并且能被测试证明算对 |
-| **聂莹莹** | 待填写 | 界面与可视化渲染 | `src/ui/app.py`<br>`theme.py`<br>`widgets/*.py`（4 个） | `feature/ui-layout`<br>→ `feature/canvas-render` | 让界面能点、让进位“看得见流动” |
-| **李昆鹏** | 待填写 | 测试与质量保障 | `tests/`<br>用例执行与报告<br>演示视频录制 | `test/qa-suite` | 在老师看到 Bug 之前，先把它们全找出来 |
-| **韩依桐** | 待填写 | AI 记录与文档展示 | `AI_Prompts_Log.md`<br>设计文档维护<br>PPT 与讲稿 | `docs/feature-proposal` | 把大家干的活翻译成能拿分的样子 |
+| **张家昂** | 2610250523 | 核心算法工程师 | `src/core/bits.py`<br>`represent.py`<br>`negate.py`<br>`adders.py`<br>`overflow.py` | `feature/core-logic` | 把补码算对，并且能被测试证明算对 |
+| **聂莹莹** | 2610250843 | 界面与可视化渲染 | `src/ui/app.py`<br>`theme.py`<br>`widgets/*.py`（4 个） | `feature/ui-layout`<br>→ `feature/canvas-render` | 让界面能点、让进位“看得见流动” |
+| **李昆鹏** | 2610250158 | 测试与质量保障 | `tests/`<br>用例执行与报告<br>演示视频录制 | `test/qa-suite` | 在老师看到 Bug 之前，先把它们全找出来 |
+| **韩依桐** | 2610250211 | AI 记录与文档展示 | `AI_Prompts_Log.md`<br>设计文档维护<br>PPT 与讲稿 | `docs/feature-proposal` | 把大家干的活翻译成能拿分的样子 |
 
 ### 1.2 与初版方案的差异（为什么调整）
 

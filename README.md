@@ -47,6 +47,12 @@
 
 ## 二、安装与运行
 
+### 0. 直接运行 exe（免安装，推荐）
+
+双击根目录的 **`补码模拟器.exe`** 即可，无需安装 Python。
+
+> 若 Windows 弹出"已保护你的电脑"，点「更多信息」→「仍要运行」；首次启动会解压约 2 秒。
+
 ### 1. 环境要求
 
 | 项 | 要求 |
@@ -61,7 +67,7 @@
 
 ```bash
 # 1. 克隆项目
-git clone https://github.com/<你的用户名>/twos-complement-simulator.git
+git clone https://github.com/kskbl-77998/-.git
 
 # 2. 进入目录
 cd twos-complement-simulator
@@ -70,11 +76,12 @@ cd twos-complement-simulator
 py main.py
 ```
 
-**三种启动方式，任选一种**
+**四种启动方式，任选一种**
 
 | 方式 | 操作 | 适合 |
 | :--- | :--- | :--- |
-| 双击 | 双击根目录的 `启动程序.bat` | 最省事，不用开终端 |
+| 免安装 | 双击根目录的 `补码模拟器.exe` | 交作业 / 演示，无需装 Python |
+| 双击脚本 | 双击根目录的 `启动程序.bat` | 最省事，不用开终端 |
 | 命令行 | `py main.py` | 想看报错信息 |
 | VS Code | 打开文件夹 → 打开 `main.py` → 按 `F5` | 要打断点调试 |
 
@@ -85,14 +92,20 @@ py main.py
 > 如果 `py` 也没有反应，执行 `py --version` 检查；仍不行就去 <https://www.python.org/downloads/> 重装，
 > 安装第一页**务必勾选** `Add python.exe to PATH`。
 
-**当前版本提示**：程序已能启动窗口，但界面仍在开发中（M3 里程碑），
-主区域的位网格与日志尚未接上算法，属于**预期现象**，见 [`docs/UI_Branch_Guide.md`](docs/UI_Branch_Guide.md)。
-
 ### 3. 运行测试（可选）
 
 ```bash
 py -m pytest tests/ -v
 ```
+
+### 4. 自行打包 exe（可选）
+
+```bash
+pip install pyinstaller
+pyinstaller --noconfirm --clean --onefile --windowed --name 补码模拟器 main.py
+```
+
+产物在 `dist/补码模拟器.exe`，约 11 MB。仓库根目录的 `补码模拟器.exe` 就是用这条命令构建的。
 
 ---
 
@@ -128,7 +141,12 @@ py -m pytest tests/ -v
 
 ```text
 twos-complement-simulator/
-├── main.py                          # 程序入口
+├── 补码模拟器.exe                     # 免安装可执行文件（Windows，双击运行）
+├── main.py                          # 程序入口（源码）
+├── 启动程序.bat                      # Windows 双击启动器
+├── README.pdf                       # 本说明的 PDF 版（提交用）
+├── Project_Requirements_and_Design.pdf  # 需求与设计文档 PDF 版
+├── AI_Prompts_Log.pdf               # AI 结对编程记录 PDF 版
 ├── Project_Requirements_and_Design.md   # 需求与设计文档（主交付物）
 ├── AI_Prompts_Log.md                # AI 结对编程记录
 ├── README.md                        # 本文件
@@ -210,10 +228,10 @@ twos-complement-simulator/
 | 姓名 | 学号 | 角色 | 主要贡献 |
 | :--- | :--- | :--- | :--- |
 | **马子尊** | 2610250212 | 项目负责人 / 架构与集成 | 仓库与规范、`engine.py`、集成合并、README |
-| **张家昂** | 待填写 | 核心算法工程师 | 四码转换、求补、加法器、溢出判定 |
-| **聂莹莹** | 待填写 | 界面与可视化渲染 | 主窗口布局、控件、位网格、进位箭头 |
-| **李昆鹏** | 待填写 | 测试与质量保障 | 用例执行、覆盖率报告、Bug 跟踪、演示视频 |
-| **韩依桐** | 待填写 | AI 记录与文档展示 | 设计文档、15 条 AI 记录、PPT 与讲稿 |
+| **张家昂** | 2610250523 | 核心算法工程师 | 四码转换、求补、加法器、溢出判定 |
+| **聂莹莹** | 2610250843 | 界面与可视化渲染 | 主窗口布局、控件、位网格、进位箭头 |
+| **李昆鹏** | 2610250158 | 测试与质量保障 | 用例执行、覆盖率报告、Bug 跟踪、演示视频 |
+| **韩依桐** | 2610250211 | AI 记录与文档展示 | 设计文档、15 条 AI 记录、PPT 与讲稿 |
 
 完整任务拆解见 [`docs/Team_Task_Allocation.md`](docs/Team_Task_Allocation.md)。
 
@@ -252,6 +270,6 @@ twos-complement-simulator/
 
 <div align="center">
 
-**「补码不补脑」小组** · 2026
+**「补码小组」小组** · 2026
 
 </div>

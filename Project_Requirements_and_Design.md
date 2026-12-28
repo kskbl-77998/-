@@ -2,7 +2,7 @@
 
 > **课程**：计算机科学基础 · 综合实验（Vibe Coding 与 Git 团队协作）
 > **选题**：补码加减法运算模拟器（重点展示**求补过程**与**溢出判断**）
-> **项目组**：补码不补脑
+> **项目组**：补码小组
 > **文档版本**：v0.9（选题审核稿）
 > **更新日期**：2026-11-07
 
@@ -423,10 +423,10 @@ IDLE ──输入合法──► READY ──单步/播放──► RUNNING ─�
 | 姓名 | 学号 | 组内角色 | 负责模块 | Git 分支 | 核心交付物 | 工作量 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **马子尊** | 2610250212 | 项目负责人 / 编排层与集成 | `main.py`、`engine.py`、`models.py`、`README.md` | `chore/scaffold`、`feat/engine` | 仓库与规范、集成合并、数轴控件、README、答辩主讲 | 7 人日 |
-| **张家昂** | 待填写 | 核心算法工程师 | `bits.py`、`represent.py`、`negate.py`、`adders.py`、`overflow.py` | `feature/core-logic` | 五个核心模块 + 算法推导笔记 | 9 人日 |
-| **聂莹莹** | 待填写 | 界面与可视化渲染 | `app.py`、`theme.py`、`widgets/*.py`（4 个） | `feature/ui-layout` → `feature/canvas-render` | 布局、控件、位网格、进位箭头、求补动画 | 12 人日 |
-| **李昆鹏** | 待填写 | 测试与质量保障 | `tests/`、用例执行、演示视频 | `test/qa-suite` | 用例落地、覆盖率报告、Bug 跟踪、演示视频 | 7 人日 |
-| **韩依桐** | 待填写 | AI 记录与文档展示 | `docs/`、`AI_Prompts_Log.md`、PPT | `docs/feature-proposal` | 设计文档、15 条 AI 记录、PPT 与讲稿 | 8 人日 |
+| **张家昂** | 2610250523 | 核心算法工程师 | `bits.py`、`represent.py`、`negate.py`、`adders.py`、`overflow.py` | `feature/core-logic` | 五个核心模块 + 算法推导笔记 | 9 人日 |
+| **聂莹莹** | 2610250843 | 界面与可视化渲染 | `app.py`、`theme.py`、`widgets/*.py`（4 个） | `feature/ui-layout` → `feature/canvas-render` | 布局、控件、位网格、进位箭头、求补动画 | 12 人日 |
+| **李昆鹏** | 2610250158 | 测试与质量保障 | `tests/`、用例执行、演示视频 | `test/qa-suite` | 用例落地、覆盖率报告、Bug 跟踪、演示视频 | 7 人日 |
+| **韩依桐** | 2610250211 | AI 记录与文档展示 | `docs/`、`AI_Prompts_Log.md`、PPT | `docs/feature-proposal` | 设计文档、15 条 AI 记录、PPT 与讲稿 | 8 人日 |
 
 > **合计 43 人日**，按 4 周、每人每周约 2.2 个有效人日排布。聂莹莹因界面与渲染合并而偏重，第 3 周起马子尊接手 `number_line.py` 分担。详细任务拆解、验收标准与依赖关系见 [`docs/Team_Task_Allocation.md`](docs/Team_Task_Allocation.md)。
 
@@ -621,6 +621,6 @@ main ──────●────────────●─────
 
 <div align="center">
 
-**本文档由「补码不补脑」小组共同维护 · 采用 MIT License**
+**本文档由「补码小组」小组共同维护 · 采用 MIT License**
 
 </div>
